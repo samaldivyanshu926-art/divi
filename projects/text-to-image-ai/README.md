@@ -1,6 +1,10 @@
 # Text-to-Image AI
 
-Portfolio CV project by **Divyanshu Samal** — a Streamlit app that turns text prompts into images using **Stable Diffusion** via the **Stability AI REST API**, with the **Hugging Face Inference API** as a fallback. When no API keys are present, a **mock / placeholder mode** draws a simple PIL image so the UI stays demoable.
+A Streamlit app that turns text prompts into images using **Stable Diffusion** via the **Stability AI REST API**, with the **Hugging Face Inference API** as a fallback. When no API keys are present, a **mock / placeholder mode** draws a simple PIL image so the UI stays demoable.
+
+![Text-to-Image AI interface](../../docs/screenshots/text-to-image-ai.png)
+
+*Interface shown in mock mode (no API key set).*
 
 ## Features
 
@@ -19,6 +23,8 @@ text-to-image-ai/
 ├── src/
 │   ├── __init__.py
 │   └── generator.py    # Stability / HF / mock backends
+├── tests/
+│   └── test_generator.py
 ├── outputs/            # Generated PNGs (gitignored except .gitkeep)
 ├── requirements.txt
 ├── .env.example
@@ -29,7 +35,7 @@ text-to-image-ai/
 ## Setup
 
 ```bash
-cd text-to-image-ai
+cd projects/text-to-image-ai
 python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -45,6 +51,15 @@ streamlit run app.py
 ```
 
 Without keys, the app runs in **mock mode** automatically.
+
+## Tests
+
+```bash
+pip install pytest
+pytest -q
+```
+
+Tests run automatically on every push via GitHub Actions.
 
 ## Environment variables
 
@@ -66,5 +81,5 @@ You can also force a backend from the sidebar.
 ## Notes
 
 - API calls require network access and a valid key/token with quota.
-- Mock mode never calls external APIs — useful for demos and CI smoke tests.
+- Mock mode never calls external APIs, so the tests run without keys or network access.
 - Generated files land in `outputs/` and appear in the in-app gallery.

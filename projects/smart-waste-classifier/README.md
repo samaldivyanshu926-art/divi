@@ -1,12 +1,14 @@
 # Smart Waste Classification System
 
-Portfolio computer-vision project by **Divyanshu Samal**.
-
 Upload a photo of waste → **predicted class**, **confidence**, **top-k probabilities**, and an optional **Grad-CAM-lite** heatmap. Built with **PyTorch MobileNetV2** transfer learning and **OpenCV** preprocessing.
 
 Classes: `plastic`, `paper`, `metal`, `glass`, `cardboard`, `organic`.
 
-> TensorFlow/Keras is the usual portfolio default; this repo uses **torchvision MobileNetV2** so it installs cleanly on Python 3.13 Linux boxes (TF wheels are often missing). The architecture, training loop, and Streamlit UX are the same idea.
+![Smart Waste Classification System](../../docs/screenshots/smart-waste-classifier.png)
+
+*Shown with the bundled demo weights on a synthetic sample image. See [Notes](#notes).*
+
+> Built on **torchvision MobileNetV2** rather than TensorFlow/Keras because PyTorch wheels install more reliably across Python versions.
 
 ## Project layout
 
@@ -22,6 +24,8 @@ smart-waste-classifier/
 │   ├── preprocess.py       # OpenCV load / CLAHE / letterbox / tensors
 │   ├── model.py            # MobileNetV2 + custom head
 │   └── predict.py          # Inference helpers
+├── tests/
+│   └── test_model.py       # model shape, preprocessing, inference
 ├── models/                 # waste_mobilenetv2.pt (created by train_demo.py)
 ├── sample_images/          # demo PNGs (created by train_demo.py)
 └── data/raw/<class>/       # real dataset root for train.py
@@ -30,7 +34,7 @@ smart-waste-classifier/
 ## Setup
 
 ```bash
-cd smart-waste-classifier
+cd projects/smart-waste-classifier
 python3 -m venv .venv
 source .venv/bin/activate
 
@@ -70,7 +74,7 @@ See `data/DATASET.md` (written by the download script) for TrashNet / Kaggle poi
 streamlit run app.py
 ```
 
-Open the URL Streamlit prints (default http://localhost:8501). Upload an image or pick a sample from the sidebar.
+Open the URL Streamlit prints (default http://localhost:8501). Upload an image or pick one of the bundled samples.
 
 ## Inference from Python
 
@@ -81,9 +85,18 @@ result = predict_image("sample_images/plastic_1.png")
 print(result["class"], result["confidence"], result["top_k"])
 ```
 
+## Tests
+
+```bash
+pip install pytest
+pytest -q
+```
+
+Tests run automatically on every push via GitHub Actions.
+
 ## Notes
 
-- **Demo weights** are *not* a real-world waste model — they prove the pipeline. Fine-tune with `train.py` on TrashNet or your own photos for a CV-ready accuracy story.
+- The bundled **demo weights** were trained on synthetic coloured patches, so they demonstrate the pipeline end to end but are *not* a real-world waste model. Fine-tune with `train.py` on TrashNet or your own photos for real accuracy.
 - Checkpoint: PyTorch dict with `state_dict`, `class_names`, `num_classes`.
 - Preprocessing: bilateral denoise + CLAHE + letterbox to 224×224 + ImageNet normalize.
 - Grad-CAM-lite uses the last `Conv2d` feature map (no extra libraries).

@@ -1,6 +1,8 @@
 # India Air Quality (AQI) Dashboard
 
-Interactive portfolio dashboard for **Divyanshu Samal** — explore AQI / pollutant trends across major Indian cities with Streamlit, Pandas, and Plotly.
+Interactive dashboard for exploring air-quality trends across major Indian cities, built with Streamlit, Pandas and Plotly on live OpenAQ data.
+
+![India Air Quality Dashboard](../../docs/screenshots/aqi-dashboard.png)
 
 ## Features
 
@@ -10,6 +12,17 @@ Interactive portfolio dashboard for **Divyanshu Samal** — explore AQI / pollut
 - **KPIs & storytelling:** worst/best city, estimated AQI from PM2.5, 7-day trend, dominant pollutant
 - **Charts:** time series, city comparison bars, box plots, heatmap, map of stations, AQI gauge
 - **Offline-first:** bundled `data/sample_aqi_india.csv` so the app always runs without network or API keys
+
+## Data cleaning and validation
+
+Every dataset, live or sample, goes through `normalize_dataframe()` in `src/data.py` before it reaches a chart:
+
+- Column names are standardised (`date`, `local`, `utc` → `datetime`).
+- Rows with an unparseable timestamp, a missing pollutant or a non-numeric value are dropped.
+- Negative concentrations, which are physically impossible, are treated as sensor errors and dropped.
+- Pollutant names are normalised (`PM2.5` → `pm25`) so filters work across sources.
+
+These rules are covered by `tests/test_data.py`.
 
 ## OpenAQ API (v3)
 
@@ -37,6 +50,8 @@ aqi-dashboard/
 ├── src/
 │   ├── data.py            # OpenAQ fetch + sample fallback + KPIs
 │   └── charts.py          # Plotly figures + insight copy
+├── tests/
+│   └── test_data.py       # cleaning, filters, AQI maths
 ├── data/
 │   └── sample_aqi_india.csv
 ├── requirements.txt
@@ -47,7 +62,7 @@ aqi-dashboard/
 ## Setup & run
 
 ```bash
-cd /workspace/cv-projects/aqi-dashboard   # or your local clone path
+cd projects/aqi-dashboard
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -56,6 +71,15 @@ streamlit run app.py
 
 Then open the URL Streamlit prints (typically `http://localhost:8501`).
 
+## Tests
+
+```bash
+pip install pytest
+pytest -q
+```
+
+Tests run automatically on every push via GitHub Actions.
+
 ## Sample data
 
 `data/sample_aqi_india.csv` contains realistic synthetic hourly-ish readings (~90 days ending 2026-08-20) for eight Indian cities and six pollutants, generated for demos and interviews so the portfolio works offline.
@@ -63,4 +87,4 @@ Then open the URL Streamlit prints (typically `http://localhost:8501`).
 ## Notes
 
 - Estimated AQI uses a simplified India-style PM2.5 breakpoint interpolation for storytelling — not a regulatory CPCB calculation for all pollutants.
-- Do not commit real API keys; keep them in `.env` (gitignored if you add one).
+- Keep API keys in `.env`, which is gitignored.

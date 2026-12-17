@@ -125,7 +125,9 @@ def main() -> None:
 
     with st.sidebar:
         st.header("Settings")
-        weights = st.text_input("Weights path", value=str(DEFAULT_WEIGHTS_PATH))
+        weights = st.text_input(
+            "Weights path", value=str(DEFAULT_WEIGHTS_PATH.relative_to(ROOT))
+        )
         top_k = st.slider("Top-K", 1, len(CLASS_NAMES), 3)
         enhance = st.checkbox("OpenCV enhance (CLAHE + denoise)", value=True)
         show_cam = st.checkbox("Show Grad-CAM-lite heatmap", value=True)
@@ -137,6 +139,8 @@ def main() -> None:
         )
 
     weights_path = Path(weights)
+    if not weights_path.is_absolute():
+        weights_path = ROOT / weights_path
     if not weights_path.exists():
         st.error(
             f"Model not found at `{weights_path}`.\n\n"
