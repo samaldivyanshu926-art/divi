@@ -7,3 +7,4 @@ __pycache__/
 .streamlit/secrets.toml
 projects/**/outputs/*.png
 !projects/**/outputs/.gitkeep
+.pytest_cache/

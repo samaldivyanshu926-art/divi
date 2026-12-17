@@ -117,6 +117,8 @@ def normalize_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     )
     out["value"] = pd.to_numeric(out["value"], errors="coerce")
     out = out.dropna(subset=["value"])
+    # Pollutant concentrations cannot be negative; treat those rows as sensor errors.
+    out = out[out["value"] >= 0]
     if "city" not in out.columns:
         out["city"] = "Unknown"
     if "location" not in out.columns:
